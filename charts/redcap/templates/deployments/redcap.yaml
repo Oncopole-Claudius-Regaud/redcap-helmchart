@@ -88,9 +88,10 @@ spec:
           {{- . | toYaml | nindent 6 }}
         {{- end }}
 
+        {{- if .Values.mysql.enabled }}
         - name: wait-for-db
-          image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
-          imagePullPolicy: {{ .Values.mysql.image.pullPolicy }}
+          image: "{{ .Values.redcap.install.image.repository }}:{{ .Values.redcap.install.image.tag }}"
+          imagePullPolicy: {{ .Values.redcap.install.image.pullPolicy }}
 
           env:
             - name: DB_PASSWD
@@ -104,7 +105,7 @@ spec:
           - "-c"
           - "mysql \
                 --host={{ .Values.redcap.config.database.auth.hostname }} \
-                --port={{ default 3306 .Values.mysql.primary.service.ports.mysql }}
+                --port={{ default 3306 .Values.mysql.primary.service.port.mysql }}
                 --user={{ .Values.redcap.config.database.auth.username }} \
                 --password=${DB_PASSWD} \  
                 --database={{ .Values.redcap.config.database.auth.databaseName }} \
@@ -115,6 +116,7 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
+        {{- end }}
 
         - name: msmtp-config-injector
           image: "busybox:1"
